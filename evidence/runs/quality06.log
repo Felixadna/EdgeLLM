@@ -1,0 +1,26 @@
+14 pack/unpack shapes and nonfinite rejection passed
+6 invalid model layouts rejected
+{"weight_bytes":1192099840,"kv_bytes":5505024,"graph_replays":0,"capture_ms":0,"engine_peak_bytes":1197947796,"generated":1,"ttft_ms":520.344,"decode_ms":0.020894}
+{"weight_bytes":1192099840,"kv_bytes":5505024,"graph_replays":0,"capture_ms":0,"engine_peak_bytes":1197947796,"generated":1,"ttft_ms":468.447,"decode_ms":0.022863}
+{"weight_bytes":1192099840,"kv_bytes":7340032,"graph_replays":0,"capture_ms":0,"engine_peak_bytes":1199782808,"generated":1,"ttft_ms":619.58,"decode_ms":0.023123}
+{"weight_bytes":1192099840,"kv_bytes":7340032,"graph_replays":0,"capture_ms":0,"engine_peak_bytes":1199782808,"generated":1,"ttft_ms":582.159,"decode_ms":0.022159}
+{"weight_bytes":1192099840,"kv_bytes":5505024,"graph_replays":0,"capture_ms":0,"engine_peak_bytes":1197947796,"generated":1,"ttft_ms":485.77,"decode_ms":0.023478}
+{"weight_bytes":1192099840,"kv_bytes":5505024,"graph_replays":0,"capture_ms":0,"engine_peak_bytes":1197947796,"generated":1,"ttft_ms":437.938,"decode_ms":0.021678}
+{"weight_bytes":1192099840,"kv_bytes":5505024,"graph_replays":0,"capture_ms":0,"engine_peak_bytes":1197947796,"generated":1,"ttft_ms":397.027,"decode_ms":0.021706}
+0 314 52.61740106272753
+{"weight_bytes":545259520,"kv_bytes":5505024,"graph_replays":0,"capture_ms":0,"engine_peak_bytes":551107476,"generated":1,"ttft_ms":521.856,"decode_ms":0.022467}
+{"weight_bytes":545259520,"kv_bytes":5505024,"graph_replays":0,"capture_ms":0,"engine_peak_bytes":551107476,"generated":1,"ttft_ms":471.047,"decode_ms":0.022088}
+{"weight_bytes":545259520,"kv_bytes":7340032,"graph_replays":0,"capture_ms":0,"engine_peak_bytes":552942488,"generated":1,"ttft_ms":646.053,"decode_ms":0.025907}
+{"weight_bytes":545259520,"kv_bytes":7340032,"graph_replays":0,"capture_ms":0,"engine_peak_bytes":552942488,"generated":1,"ttft_ms":604.687,"decode_ms":0.022943}
+{"weight_bytes":545259520,"kv_bytes":5505024,"graph_replays":0,"capture_ms":0,"engine_peak_bytes":551107476,"generated":1,"ttft_ms":507.93,"decode_ms":0.020436}
+{"weight_bytes":545259520,"kv_bytes":5505024,"graph_replays":0,"capture_ms":0,"engine_peak_bytes":551107476,"generated":1,"ttft_ms":457.513,"decode_ms":0.02243}
+{"weight_bytes":545259520,"kv_bytes":5505024,"graph_replays":0,"capture_ms":0,"engine_peak_bytes":551107476,"generated":1,"ttft_ms":405.071,"decode_ms":0.023273}
+64 314 66.14132657101112
+{"weight_bytes":538378240,"kv_bytes":5505024,"graph_replays":0,"capture_ms":0,"engine_peak_bytes":544226196,"generated":1,"ttft_ms":512.716,"decode_ms":0.021692}
+{"weight_bytes":538378240,"kv_bytes":5505024,"graph_replays":0,"capture_ms":0,"engine_peak_bytes":544226196,"generated":1,"ttft_ms":479.573,"decode_ms":0.022031}
+{"weight_bytes":538378240,"kv_bytes":7340032,"graph_replays":0,"capture_ms":0,"engine_peak_bytes":546061208,"generated":1,"ttft_ms":650.009,"decode_ms":0.02474}
+{"weight_bytes":538378240,"kv_bytes":7340032,"graph_replays":0,"capture_ms":0,"engine_peak_bytes":546061208,"generated":1,"ttft_ms":636.118,"decode_ms":0.02394}
+{"weight_bytes":538378240,"kv_bytes":5505024,"graph_replays":0,"capture_ms":0,"engine_peak_bytes":544226196,"generated":1,"ttft_ms":545.121,"decode_ms":0.025749}
+{"weight_bytes":538378240,"kv_bytes":5505024,"graph_replays":0,"capture_ms":0,"engine_peak_bytes":544226196,"generated":1,"ttft_ms":451.631,"decode_ms":0.022521}
+{"weight_bytes":538378240,"kv_bytes":5505024,"graph_replays":0,"capture_ms":0,"engine_peak_bytes":544226196,"generated":1,"ttft_ms":409.022,"decode_ms":0.022082}
+128 314 78.18692649708663

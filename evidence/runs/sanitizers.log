@@ -1,0 +1,29 @@
+-- The CXX compiler identification is GNU 11.4.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Configuring done
+-- Generating done
+-- Build files have been written to: san
+[ 50%] Building CXX object CMakeFiles/test-core.dir/tests/core.cpp.o
+[100%] Linking CXX executable test-core
+[100%] Built target test-core
+[ 50%] Building CXX object CMakeFiles/test-pages.dir/tests/pages.cpp.o
+[100%] Linking CXX executable test-pages
+[100%] Built target test-pages
+[ 50%] Building CXX object CMakeFiles/edgellm-cli.dir/apps/cli.cpp.o
+[100%] Linking CXX executable edgellm-cli
+[100%] Built target edgellm-cli
+Internal ctest changing into directory: san
+Test project san
+    Start 1: pages
+1/2 Test #1: pages ............................   Passed    0.12 sec
+    Start 2: core
+2/2 Test #2: core .............................   Passed    0.03 sec
+
+100% tests passed, 0 tests failed out of 2
+
+Total Test time (real) =   0.15 sec
+9707

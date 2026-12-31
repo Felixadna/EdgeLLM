@@ -1,0 +1,2 @@
+n=1024 k=3072 g=64 i=63 exact=0.603515625 fused=0.603515625 cublas=0.60400390625
+small-batch W4 mismatch

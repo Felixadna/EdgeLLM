@@ -1,0 +1,44 @@
+runs/fixture/0 ready
+runs/fixture/1 ready
+
+Loading checkpoint shards:   0%|          | 0/5 [00:00<?, ?it/s]
+Loading checkpoint shards: 100%|██████████| 5/5 [00:00<00:00, 1110.37it/s]
+{"weight_bytes":431680,"kv_bytes":24576,"generated":1,"ttft_ms":160.067,"decode_ms":0.022974}
+{"weight_bytes":431680,"kv_bytes":17920,"generated":1,"ttft_ms":160.586,"decode_ms":0.024235}
+runs/fixture/0 0 54 comparisons 0.003801107406616211 max abs
+Greedy mismatch [{'t': 13, 'expected': 189, 'actual': 221, 'contiguous': False, 'ref_logits': [0.4820637106895447, 0.48181307315826416], 'gpu_logits': [0.481689453125, 0.48193359375]}, {'t': 13, 'expected': 189, 'actual': 221, 'contiguous': True, 'ref_logits': [0.4820637106895447, 0.48181307315826416], 'gpu_logits': [0.481689453125, 0.48193359375]}]
+
+Loading checkpoint shards:   0%|          | 0/5 [00:00<?, ?it/s]
+Loading checkpoint shards: 100%|██████████| 5/5 [00:00<00:00, 1245.86it/s]
+{"weight_bytes":189376,"kv_bytes":24576,"generated":1,"ttft_ms":159.154,"decode_ms":0.038343}
+{"weight_bytes":189376,"kv_bytes":17920,"generated":1,"ttft_ms":158.525,"decode_ms":0.031281}
+runs/fixture/0 64 54 comparisons 0.0032982826232910156 max abs
+
+Loading checkpoint shards:   0%|          | 0/5 [00:00<?, ?it/s]
+Loading checkpoint shards: 100%|██████████| 5/5 [00:00<00:00, 1258.12it/s]
+{"weight_bytes":186304,"kv_bytes":24576,"generated":1,"ttft_ms":156.836,"decode_ms":0.028033}
+{"weight_bytes":186304,"kv_bytes":17920,"generated":1,"ttft_ms":156.93,"decode_ms":0.026178}
+runs/fixture/0 128 54 comparisons 0.0031778812408447266 max abs
+
+Loading checkpoint shards:   0%|          | 0/5 [00:00<?, ?it/s]
+Loading checkpoint shards: 100%|██████████| 5/5 [00:00<00:00, 1251.28it/s]
+{"weight_bytes":382336,"kv_bytes":24576,"generated":1,"ttft_ms":158.54,"decode_ms":0.024029}
+{"weight_bytes":382336,"kv_bytes":17920,"generated":1,"ttft_ms":157.529,"decode_ms":0.024034}
+runs/fixture/1 0 54 comparisons 0.0034783482551574707 max abs
+
+Loading checkpoint shards:   0%|          | 0/5 [00:00<?, ?it/s]
+Loading checkpoint shards: 100%|██████████| 5/5 [00:00<00:00, 1333.64it/s]
+{"weight_bytes":140032,"kv_bytes":24576,"generated":1,"ttft_ms":156.766,"decode_ms":0.027675}
+{"weight_bytes":140032,"kv_bytes":17920,"generated":1,"ttft_ms":156.889,"decode_ms":0.021321}
+runs/fixture/1 64 54 comparisons 0.0035325288772583008 max abs
+
+Loading checkpoint shards:   0%|          | 0/5 [00:00<?, ?it/s]
+Loading checkpoint shards: 100%|██████████| 5/5 [00:00<00:00, 1197.62it/s]
+{"weight_bytes":136960,"kv_bytes":24576,"generated":1,"ttft_ms":156.74,"decode_ms":0.0225}
+{"weight_bytes":136960,"kv_bytes":17920,"generated":1,"ttft_ms":156.647,"decode_ms":0.02378}
+runs/fixture/1 128 54 comparisons 0.0032052993774414062 max abs
+Traceback (most recent call last):
+  File "tests/compare.py", line 117, in <module>
+    if failures: raise AssertionError(f"{failures} greedy mismatches across both layouts")
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 2 greedy mismatches across both layouts

@@ -1,0 +1,12 @@
+Loading checkpoint shards:   0%|          | 0/5 [00:00<?, ?it/s]
+Loading checkpoint shards: 100%|██████████| 5/5 [00:00<00:00, 1149.12it/s]
+input [5, 18, 31, 44, 57, 70, 83, 96, 109, 122, 135, 148, 161, 174, 187, 200, 213, 226, 239, 252, 8, 21, 34, 47, 60, 73, 86, 99, 112, 125, 138, 151, 164, 177, 190]
+{"weight_bytes":431680,"kv_bytes":24576,"graph_replays":0,"capture_ms":0,"engine_peak_bytes":459318,"generated":1,"ttft_ms":155.403,"decode_ms":0.028085}
+{"weight_bytes":431680,"kv_bytes":17920,"graph_replays":0,"capture_ms":0,"engine_peak_bytes":452654,"generated":1,"ttft_ms":164.274,"decode_ms":0.020735}
+runs/toy-audit-0.json None {'shape': [35, 257], 'dtype': 'fp16', 'minimum': -0.74267578125, 'maximum': 0.7236328125, 'mean': 0.0003871840890496969, 'max_abs': 0.00048828125, 'max_relative': 1.4412403106689453, 'relative_l2': 0.0004516957560554147, 'min_cos': 0.9999997019767761, 'nonfinite': 0, 'top1_errors': 0, 'top1_count': 35, 'disagreements': [], 'top5_overlap': 1.0} 261.4415588378906
+{"weight_bytes":189376,"kv_bytes":24576,"graph_replays":0,"capture_ms":0,"engine_peak_bytes":217014,"generated":1,"ttft_ms":162.899,"decode_ms":0.022548}
+{"weight_bytes":189376,"kv_bytes":17920,"graph_replays":0,"capture_ms":0,"engine_peak_bytes":210350,"generated":1,"ttft_ms":158.106,"decode_ms":0.021994}
+runs/toy-audit-64.json None {'shape': [35, 257], 'dtype': 'fp16', 'minimum': -0.70361328125, 'maximum': 0.673828125, 'mean': -0.0005029377061873674, 'max_abs': 0.00048828125, 'max_relative': 0.9036064147949219, 'relative_l2': 0.00044161651749163866, 'min_cos': 0.9999996423721313, 'nonfinite': 0, 'top1_errors': 0, 'top1_count': 35, 'disagreements': [], 'top5_overlap': 1.0} 259.9433898925781
+{"weight_bytes":186304,"kv_bytes":24576,"graph_replays":0,"capture_ms":0,"engine_peak_bytes":213942,"generated":1,"ttft_ms":158.192,"decode_ms":0.024605}
+{"weight_bytes":186304,"kv_bytes":17920,"graph_replays":0,"capture_ms":0,"engine_peak_bytes":207278,"generated":1,"ttft_ms":161.267,"decode_ms":0.02339}
+runs/toy-audit-128.json None {'shape': [35, 257], 'dtype': 'fp16', 'minimum': -0.68994140625, 'maximum': 0.69921875, 'mean': -3.8891252188477665e-05, 'max_abs': 0.00048828125, 'max_relative': 0.8163090348243713, 'relative_l2': 0.0004869285330642015, 'min_cos': 0.9999997019767761, 'nonfinite': 0, 'top1_errors': 0, 'top1_count': 35, 'disagreements': [], 'top5_overlap': 1.0} 259.92828369140625

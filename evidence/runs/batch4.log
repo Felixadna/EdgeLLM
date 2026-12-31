@@ -1,0 +1,4 @@
+models/4B/0.edge split=1 replay=39 OK
+models/4B/0.edge split=4 replay=39 OK
+models/4B/128.edge split=1 replay=39 OK
+models/4B/128.edge split=4 replay=39 OK

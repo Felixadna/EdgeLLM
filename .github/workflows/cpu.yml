@@ -1,0 +1,16 @@
+name: CPU checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-22.04
+    strategy:
+      matrix:
+        mode: [Release, Debug]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and run CTest
+        run: |
+          if [ "${{ matrix.mode }}" = Debug ]; then export SAN=ON; fi
+          TYPE="${{ matrix.mode }}" bash scripts/build.sh

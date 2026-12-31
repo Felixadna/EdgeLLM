@@ -1,0 +1,7 @@
+上海的冬天很少下雪。清晨，江面上有一层薄雾，轮渡从浦东驶向对岸。车站附近的小店刚刚开门，店主把热豆浆和包子摆在柜台上，等候第一批客人。
+推理服务收到请求后，首先将输入文本切分为一串标记。预填充阶段可以并行处理多个位置，而后续生成过程需要根据已经产生的内容逐步计算下一个标记的概率。
+假设一个仓库有三排货架，每排有十二个箱子。工作人员先取走第一排的一半，又在第二排放入四个新箱子。要计算剩余的箱子数量，可以先求出最初的总数，再减去取走的数量，最后加上新放入的数量。
+A program can be correct for one request and still fail when two requests share a cache. A useful test interleaves different prompts, cancels one of them, and immediately reuses its memory for a third request. The surviving request should produce the same output as an isolated run.
+At the edge of the park, a small path leads down to the river. The bridge is closed for repairs this week. Visitors can follow the signs to the next crossing or take a short bus ride back to the station.
+Matrix multiplication combines the rows of the first matrix with the columns of the second. On a graphics processor, performance depends on how often each value can be reused and whether nearby threads read nearby addresses.
+An experiment should record the hardware, software versions, input data, and timing method. If a new implementation saves memory but increases latency, both effects belong in the report.

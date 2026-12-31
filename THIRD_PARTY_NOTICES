@@ -1,0 +1,25 @@
+EdgeLLM distribution boundaries
+
+The MIT license covers the project sources only. No model, tokenizer vocabulary,
+CUDA binary or external dependency is redistributed with the source tree.
+
+- Qwen Team, Qwen3-0.6B and Qwen3-4B (Apache-2.0). Checkpoints, configuration,
+  chat syntax and tokenizer data obtained separately from
+  https://huggingface.co/Qwen/Qwen3-0.6B and https://huggingface.co/Qwen/Qwen3-4B.
+  See tools/download.py and tools/*.txt for versions and file digests.
+  Conversion changes layout and precision. Model licenses remain applicable.
+- Hugging Face Transformers, Tokenizers and Safetensors (Apache-2.0). Python
+  model oracle, HTTP tokenizer and weight reader. Architecture cross-check
+  https://github.com/huggingface/transformers/tree/v4.57.3/src/transformers/models/qwen3
+- NVIDIA CUDA Driver, NVRTC and cuBLAS are system libraries under NVIDIA terms.
+  https://developer.nvidia.com/cuda-toolkit
+- PCRE2 (BSD-style license, https://github.com/PCRE2Project/pcre2) provides
+  Unicode regex splitting. GNU libunistring (https://www.gnu.org/software/libunistring/)
+  provides NFC on Linux via the system shared library. Windows uses utf8proc
+  (MIT and Unicode data license, https://github.com/JuliaStrings/utf8proc).
+- PyTorch (BSD-style), NumPy (BSD-3-Clause), requests (Apache-2.0) and
+  Matplotlib (PSF-based license) are separately installed development tools.
+
+No third-party kernel source or fork is bundled. The fused group-wise INT4
+format is specific to this project. No AWQ, GPTQ, Marlin, FlashAttention,
+FlashInfer, llama.cpp or vLLM implementation is included.

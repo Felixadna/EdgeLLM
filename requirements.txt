@@ -1,0 +1,7 @@
+# Use Python 3.12, install a suitable torch first (tested 2.5.1+cu124).
+numpy==2.1.3
+transformers==4.57.3
+tokenizers==0.22.2
+safetensors==0.8.0
+requests>=2.31,<3
+matplotlib>=3.8,<4

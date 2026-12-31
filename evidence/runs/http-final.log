@@ -1,0 +1,25 @@
+127.0.0.1 - - [01/Jan/2027 02:21:59] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [01/Jan/2027 02:21:59] "POST /v1/chat/completions HTTP/1.1" 400 -
+127.0.0.1 - - [01/Jan/2027 02:21:59] "POST /v1/chat/completions HTTP/1.1" 200 -
+127.0.0.1 - - [01/Jan/2027 02:21:59] "POST /v1/chat/completions HTTP/1.1" 200 -
+127.0.0.1 - - [01/Jan/2027 02:21:59] "POST /v1/chat/completions HTTP/1.1" 200 -
+127.0.0.1 - - [01/Jan/2027 02:21:59] "POST /v1/chat/completions HTTP/1.1" 200 -
+127.0.0.1 - - [01/Jan/2027 02:21:59] "POST /v1/chat/completions HTTP/1.1" 200 -
+127.0.0.1 - - [01/Jan/2027 02:21:59] "POST /v1/chat/completions HTTP/1.1" 200 -
+127.0.0.1 - - [01/Jan/2027 02:21:59] "POST /v1/chat/completions HTTP/1.1" 200 -
+127.0.0.1 - - [01/Jan/2027 02:21:59] "POST /v1/chat/completions HTTP/1.1" 200 -
+127.0.0.1 - - [01/Jan/2027 02:21:59] "POST /v1/chat/completions HTTP/1.1" 200 -
+127.0.0.1 - - [01/Jan/2027 02:21:59] "POST /v1/chat/completions HTTP/1.1" 200 -
+127.0.0.1 - - [01/Jan/2027 02:21:59] "POST /v1/chat/completions HTTP/1.1" 200 -
+127.0.0.1 - - [01/Jan/2027 02:21:59] "POST /v1/chat/completions HTTP/1.1" 200 -
+127.0.0.1 - - [01/Jan/2027 02:21:59] "POST /v1/chat/completions HTTP/1.1" 200 -
+127.0.0.1 - - [01/Jan/2027 02:21:59] "POST /v1/chat/completions HTTP/1.1" 200 -
+127.0.0.1 - - [01/Jan/2027 02:22:00] "POST /v1/chat/completions HTTP/1.1" 200 -
+127.0.0.1 - - [01/Jan/2027 02:22:00] "GET /health HTTP/1.1" 200 -
+{'peak_batch': 4, 'free_pages_at_last_release': 64} 当然，以下是关于 **GPU** 的详细解释和用途：
+
+---
+
+### 1. **什么是 GPU？**
+
+GPU（Graphics Processing Unit）是一种中央处理器（CPU），主要用于处理图像和视频的渲染任务。它与CPU在

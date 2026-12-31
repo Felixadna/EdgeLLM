@@ -1,0 +1,107 @@
+-- The CXX compiler identification is GNU 11.4.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Configuring done
+-- Generating done
+-- Build files have been written to: final
+[  5%] Building CXX object CMakeFiles/test-gpu.dir/tests/smoke.cpp.o
+[ 10%] Building CXX object CMakeFiles/test-operators.dir/tests/operators.cpp.o
+[ 15%] Building CXX object CMakeFiles/test-pages.dir/tests/pages.cpp.o
+[ 20%] Building CXX object CMakeFiles/test-core.dir/tests/core.cpp.o
+[ 25%] Building CXX object CMakeFiles/edgellm-bench.dir/apps/bench.cpp.o
+[ 30%] Building CXX object CMakeFiles/edgellm-cli.dir/apps/cli.cpp.o
+In file included from include/edge/model.hpp:2,
+                 from tests/core.cpp:1:
+include/edge/gpu.hpp: In constructor 'edge::Library::Library(const char*, const char*)':
+include/edge/gpu.hpp:27:25: warning: unused parameter 'win' [-Wunused-parameter]
+   27 |     Library(const char* win, const char* linux_name) {
+      |             ~~~~~~~~~~~~^~~
+In file included from tests/smoke.cpp:1:
+include/edge/gpu.hpp: In constructor 'edge::Library::Library(const char*, const char*)':
+include/edge/gpu.hpp:27:25: warning: unused parameter 'win' [-Wunused-parameter]
+   27 |     Library(const char* win, const char* linux_name) {
+      |             ~~~~~~~~~~~~^~~
+In file included from include/edge/model.hpp:2,
+                 from apps/bench.cpp:1:
+include/edge/gpu.hpp: In constructor 'edge::Library::Library(const char*, const char*)':
+include/edge/gpu.hpp:27:25: warning: unused parameter 'win' [-Wunused-parameter]
+   27 |     Library(const char* win, const char* linux_name) {
+      |             ~~~~~~~~~~~~^~~
+In file included from include/edge/model.hpp:2,
+                 from tests/operators.cpp:1:
+include/edge/gpu.hpp: In constructor 'edge::Library::Library(const char*, const char*)':
+include/edge/gpu.hpp:27:25: warning: unused parameter 'win' [-Wunused-parameter]
+   27 |     Library(const char* win, const char* linux_name) {
+      |             ~~~~~~~~~~~~^~~
+In file included from include/edge/model.hpp:2,
+                 from apps/cli.cpp:1:
+include/edge/gpu.hpp: In constructor 'edge::Library::Library(const char*, const char*)':
+include/edge/gpu.hpp:27:25: warning: unused parameter 'win' [-Wunused-parameter]
+   27 |     Library(const char* win, const char* linux_name) {
+      |             ~~~~~~~~~~~~^~~
+[ 35%] Linking CXX executable test-pages
+[ 35%] Built target test-pages
+[ 40%] Building CXX object CMakeFiles/edgellm-throughput.dir/apps/throughput.cpp.o
+[ 45%] Linking CXX executable test-core
+[ 45%] Built target test-core
+[ 50%] Building CXX object CMakeFiles/edgellm-worker.dir/apps/worker.cpp.o
+In file included from include/edge/model.hpp:2,
+                 from apps/throughput.cpp:1:
+include/edge/gpu.hpp: In constructor 'edge::Library::Library(const char*, const char*)':
+include/edge/gpu.hpp:27:25: warning: unused parameter 'win' [-Wunused-parameter]
+   27 |     Library(const char* win, const char* linux_name) {
+      |             ~~~~~~~~~~~~^~~
+[ 55%] Linking CXX executable test-gpu
+In file included from include/edge/model.hpp:2,
+                 from apps/worker.cpp:2:
+include/edge/gpu.hpp: In constructor 'edge::Library::Library(const char*, const char*)':
+include/edge/gpu.hpp:27:25: warning: unused parameter 'win' [-Wunused-parameter]
+   27 |     Library(const char* win, const char* linux_name) {
+      |             ~~~~~~~~~~~~^~~
+[ 55%] Built target test-gpu
+[ 60%] Building CXX object CMakeFiles/edgellm-gemm.dir/apps/gemm.cpp.o
+In file included from include/edge/model.hpp:2,
+                 from apps/gemm.cpp:1:
+include/edge/gpu.hpp: In constructor 'edge::Library::Library(const char*, const char*)':
+include/edge/gpu.hpp:27:25: warning: unused parameter 'win' [-Wunused-parameter]
+   27 |     Library(const char* win, const char* linux_name) {
+      |             ~~~~~~~~~~~~^~~
+[ 65%] Linking CXX executable edgellm-bench
+[ 65%] Built target edgellm-bench
+[ 70%] Building CXX object CMakeFiles/test-batch.dir/tests/batch.cpp.o
+[ 75%] Linking CXX executable test-operators
+[ 75%] Built target test-operators
+In file included from include/edge/model.hpp:2,
+                 from tests/batch.cpp:1:
+include/edge/gpu.hpp: In constructor 'edge::Library::Library(const char*, const char*)':
+include/edge/gpu.hpp:27:25: warning: unused parameter 'win' [-Wunused-parameter]
+   27 |     Library(const char* win, const char* linux_name) {
+      |             ~~~~~~~~~~~~^~~
+[ 80%] Linking CXX executable edgellm-gemm
+[ 80%] Built target edgellm-gemm
+[ 85%] Linking CXX executable edgellm-cli
+[ 90%] Linking CXX executable edgellm-worker
+[ 90%] Built target edgellm-cli
+[ 90%] Built target edgellm-worker
+[ 95%] Linking CXX executable edgellm-throughput
+[ 95%] Built target edgellm-throughput
+[100%] Linking CXX executable test-batch
+[100%] Built target test-batch
+Internal ctest changing into directory: final
+Test project final
+    Start 1: pages
+1/4 Test #1: pages ............................   Passed    0.04 sec
+    Start 2: core
+2/4 Test #2: core .............................   Passed    0.00 sec
+    Start 3: gpu
+3/4 Test #3: gpu ..............................   Passed    1.01 sec
+    Start 4: operators
+4/4 Test #4: operators ........................   Passed    1.51 sec
+
+100% tests passed, 0 tests failed out of 4
+
+Total Test time (real) =   2.57 sec
+small-batch W4 mismatch

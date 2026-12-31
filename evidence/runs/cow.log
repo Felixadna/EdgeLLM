@@ -1,0 +1,4 @@
+========= COMPUTE-SANITIZER
+runs/fixture/0/128.edge split=1 replay=44 OK
+runs/fixture/0/128.edge split=4 replay=44 OK
+========= ERROR SUMMARY: 0 errors
