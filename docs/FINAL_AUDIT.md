@@ -2,9 +2,9 @@
 
 **结论 A，达到单卡推理研发项目的求职展示和正式交付标准。冻结 v1.0.0。** 验收范围为指定版本的 Qwen3-0.6B 和 Qwen3-4B、CUDA 12、单 GPU、本地服务。严格 FP32 夹具仍有排名差异，量化有损，大批解码和长输入首字仍有瓶颈。未宣称生产就绪、全部测试通过或个人独立编写全部源码。
 
-基线为 6386717。复核了原任务书、Git 历史、阶段计划、设计决策、缺陷和全部 108 个历史证据文件。新增 C++/CUDA 源在 57be913 独立克隆构建，后续补充 Python 流式读取和发布材料。历史 4090 证据与新增 3060 实验分开。未重新启用或释放云实例，未推送 GitHub。
+以下记录反映 v1.0.0 本地验收时的状态，后续 GitHub 分发见[发布审计](DISTRIBUTION.md)。基线为 6386717。复核了原任务书、Git 历史、阶段计划、设计决策、缺陷和全部 108 个历史证据文件。新增 C++/CUDA 源在 57be913 独立克隆构建，后续补充 Python 流式读取和发布材料。历史 4090 证据与新增 3060 实验分开。未重新启用或释放云实例，未推送 GitHub。
 
-[执行图](ARCHITECTURE.md) · [逐算子表与消融](KERNEL_AUDIT.md) · [数值判据](CORRECTNESS_REPORT.md) · [排名与精度诊断](DIAGNOSTICS.md) · [性能主表](PERFORMANCE_REPORT.md) · [本机补测](LAPTOP.md) · [四条简历](RESUME_CN.md) · [逐条证据](RESUME_EVIDENCE.md) · [发布说明](../RELEASE_NOTES.md)
+[执行图](ARCHITECTURE.md) · [逐算子表与消融](KERNEL_AUDIT.md) · [数值判据](CORRECTNESS_REPORT.md) · [排名与精度诊断](DIAGNOSTICS.md) · [性能主表](PERFORMANCE_REPORT.md) · [本机补测](LAPTOP.md) · [四条简历](RESUME_FINAL_CN.md) · [逐条证据](RESUME_FINAL_EVIDENCE.md) · [发布说明](../RELEASE_NOTES.md)
 
 ## 1　逐项验收
 
@@ -54,6 +54,6 @@ VERIFIED 指指定范围已有运行证据。IMPLEMENTED_UNVERIFIED 指有代码
 
 ## 3　冻结和交付
 
-原生 CLI 的推理、分词、采样和流式输出在 C++ 内完成。CUDA Driver、NVRTC、cuBLAS、PCRE2 与 Unicode 库为外部依赖。Python 用于离线转换、参考、报告和可选 HTTP 调度。自研范围、已有原型及 AI 辅助边界见[贡献说明](PROJECT_CONTRIBUTIONS.md)。[正式项目简历](RESUME_CN.md)与[证据映射](RESUME_EVIDENCE.md)只引用已有测量。
+原生 CLI 的推理、分词、采样和流式输出在 C++ 内完成。CUDA Driver、NVRTC、cuBLAS、PCRE2 与 Unicode 库为外部依赖。Python 用于离线转换、参考、报告和可选 HTTP 调度。自研范围、已有原型及 AI 辅助边界见[贡献说明](PROJECT_CONTRIBUTIONS.md)。[正式项目简历](RESUME_FINAL_CN.md)与[证据映射](RESUME_FINAL_EVIDENCE.md)只引用已有测量。
 
 发布材料包含双语入口、图、精度与性能报告、复现脚本、MIT 许可和第三方组件说明。保留本地源码 ZIP 与 Git 备份，排除模型、构建产物、临时解压目录、连接信息和个人路径。具体校验命令见[发布说明](../RELEASE_NOTES.md)。现有局限已列明，不再扩展本版功能。

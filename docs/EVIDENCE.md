@@ -1,6 +1,6 @@
 # 证据索引
 
-本轮另运行 `python tools/check_final.py`，使用 `python tools/report.py evidence/final` 重建本地汇总，最后用 `python tools/release_figures.py` 重建两张发布图。新增 [验收记录](../evidence/final/)、[克隆回归](../evidence/final/clone.log)、[简历映射](RESUME_EVIDENCE.md)。
+本轮另运行 `python tools/check_final.py`，使用 `python tools/report.py evidence/final` 重建本地汇总，最后用 `python tools/release_figures.py` 重建两张发布图。新增 [验收记录](../evidence/final/)、[克隆回归](../evidence/final/clone.log)、[简历映射](RESUME_FINAL_EVIDENCE.md)。
 
 历史证据先运行 `python tools/check_evidence.py` 核查保存结果，再运行 `python tools/report.py` 重新生成表格和图。两条命令均无需权重。表格 source 列映射到对应模型的原始 CSV。
 

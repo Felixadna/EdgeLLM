@@ -1,52 +1,69 @@
-# EdgeLLM
+# EdgeLLM — A Lightweight C++/CUDA LLM Inference Engine with Optimized GPU Kernels
 
-**A Lightweight C++/CUDA LLM Inference Engine with Optimized GPU Kernels**
+[中文](README_CN.md) · [Source map](docs/SOURCE_CODE_MAP.md) · [Reproduction](docs/BUILD.md) · [Benchmark protocol](docs/BENCHMARK.md) · [v1.0.0](https://github.com/Felixadna/EdgeLLM/releases/tag/v1.0.0)
 
-[中文说明](README_CN.md) · [Build](docs/BUILD.md) · [Accuracy](docs/CORRECTNESS_REPORT.md) · [Performance](docs/PERFORMANCE_REPORT.md) · [Audit](docs/FINAL_AUDIT.md)
+EdgeLLM runs Qwen3-0.6B and Qwen3-4B on one NVIDIA GPU. Its C++17 runtime owns model weights, tokenization, sampling and KV pages. The project investigates when compressed weight reads pay off during decode and what that choice costs during prefill.
 
-A single-GPU research engine for Qwen3-0.6B and Qwen3-4B. The native CLI performs byte-level BPE, chunked prefill, autoregressive decoding, sampling and streaming output. CUDA kernels are compiled at runtime. A separate offline converter accepts Hugging Face safetensors, including sharded models.
+## What changed at batch one
 
-## v1.0.0 · measured scope
+On an RTX 4090, Qwen3-4B decoded **174.02 tokens/s with W4A16 vs 92.54 with FP16**. The 88.1% gain compares two complete execution paths. Allocated weight bytes fell by 67.04%. Including the first token, throughput rose from 87.73 to 142.25 tokens/s.
 
-On RTX 4090, Qwen3-4B, one request, 128 input and 32 output tokens, 64-row chunks, graph on and eight KV partitions, g128 hybrid reached 174.02 vs 92.54 decode tokens/s for FP16. Weight allocations fell from 8.04 to 2.65 GB. TTFT rose from 29.72 to 46.77 ms. A separate 314-target regression went from 37.24 to 44.21 perplexity. These are historical runs from the original release candidate.
+![FP16 and g128 hybrid on RTX 4090, including slower time to first token](docs/figures/headline.png)
 
-![Decode, latency and memory tradeoffs](docs/tradeoffs.png)
+Those are [historical measurements](docs/PERFORMANCE_REPORT.md) archived at `6386717`. Both used 64-row chunks, eight KV partitions and CUDA Graph replay. Medians exclude two initial trials. Time to first token (TTFT) rose from **29.72 to 46.77 ms**. A separate [314-target regression](docs/CORRECTNESS_REPORT.md) saw perplexity rise from **37.24 to 44.21**. Weight bytes exclude KV, workspace and driver allocations. At batch 16, the W4 small path lost to dense FP16.
 
-[Release notes](RELEASE_NOTES.md) · [Kernel comparisons](docs/KERNEL_AUDIT.md) · [Architecture diagram](docs/ARCHITECTURE.md) · [3060 measurements](docs/LAPTOP.md) · [Numerical diagnostics](docs/DIAGNOSTICS.md)
+[FP16 samples](evidence/runs/sweep-4B/0_1_128_32_64_8_baseline_1.csv) · [W4 hybrid samples](evidence/runs/sweep-4B/hybrid-final.csv) · [Memory and batch scaling](docs/4B.png)
 
-The new opt-in `--chunk 128 --w4 hybrid8` reduced warm TTFT from 279.52 to 121.34 ms vs 64-row hybrid on a 3060 Laptop at the same input and generation lengths. It added 12.69 MiB of engine allocations. No 4090 retest of this variant. Use `python tools/check_final.py` for the additional evidence.
+## Inside the runtime
 
-## Quick start
+![Three data paths from checkpoint, requests and KV pages to the CUDA stream](docs/figures/architecture.png)
 
-Use Ubuntu 22.04 x86-64, CUDA 12.x, cuBLAS, NVRTC, PCRE2, libunistring2, CMake and a C++17 compiler. The commands assume Python 3.12 with a compatible PyTorch install. The model preparation step downloads public weights and creates FP16 and two group-wise W4 variants.
+The [forward pass](include/edge/model.hpp) runs embedding → RMSNorm → Q/K/V → Q/K Norm and RoPE → causal grouped-query attention → output projection and residual → RMSNorm and SwiGLU MLP → residual. Final normalization, a tied vocabulary head and host sampling produce the next token.
+
+- **Linear layers.** Dense FP16 uses cuBLAS. The offline [converter](tools/convert.py) packs signed weights in groups of 64 or 128 along K. In hybrid mode, blocks of at least 64 rows expand one matrix into reusable storage before cuBLAS. Single-row decode unpacks eight codes per word in registers and fuses dequantization with the dot product. Small batches reuse weight words across rows.
+- **Attention.** [Page leases](include/edge/pages.hpp) reference 16-token blocks with copy-on-write on shared tails. [CUDA kernels](src/kernels.cu) combine local maxima, sums and weighted values across KV partitions. The runtime updates token positions and page tables before replaying a graph keyed by decode batch size.
+- **Serving.** A [local Python adapter](tools/server.py) queues requests for a persistent C++ worker. Prompts enter serially. Active requests share a batched decode step. The CLI runs independently of Python after conversion.
+
+![GEMV microbenchmarks on four projection shapes](docs/figures/matrices.png)
+
+The matrix benchmark uses identical representable values with different weight encodings. Custom dense GEMMs remain experiments. See the [kernel inventory](docs/KERNEL_AUDIT.md) and [raw CUDA Event trials](evidence/runs/w4-strict.csv).
+
+### Separate RTX 3060 Laptop experiments
+
+On the 6 GiB laptop GPU, switching 4B g128 from 64-row hybrid to 128-row hybrid8 reduced warm TTFT **279.52 → 121.34 ms** with 12.69 MiB more engine allocations. Decode moved from 52.32 to 51.46 tokens/s. Retaining four Down projections in FP16 separately reduced regression perplexity to 42.84 for 148 MB more weights. These variants have no new 4090 measurements.
+
+[Latency and quality chart](docs/figures/laptop.png) · [Laptop measurements](docs/LAPTOP.md) · [Numerical diagnostics](docs/DIAGNOSTICS.md)
+
+## Run Qwen3-0.6B
+
+Tested on Ubuntu 22.04 with CUDA 12.4 and RTX 4090, plus Windows 11 with CUDA 12.1 libraries and RTX 3060 Laptop. Linux needs CMake, a C++17 compiler, CUDA Driver, NVRTC, cuBLAS, PCRE2, libunistring and Python 3.12 with PyTorch for the reference tests. Run from the repository root.
 
 ```bash
+git clone https://github.com/Felixadna/EdgeLLM.git
+cd EdgeLLM
 GPU=ON bash scripts/build.sh
 python -m venv --system-site-packages .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
 bash scripts/prepare.sh 0.6B
-
-build/edgellm-cli --model models/0.6B/0.edge --chat --prompt "What is a GPU?" --new 64 --chunk 64 --graph --splits 8
-build/edgellm-cli --model models/0.6B/128.edge --chat --prompt "Describe a cache." --new 64 --chunk 64 --w4 hybrid --graph --splits 8
+build/edgellm-cli --model models/0.6B/128.edge --chat --prompt "What is a GPU?" --new 64 --chunk 64 --w4 hybrid --graph --splits 8
 ```
 
-For 4B, prepare `4B` and change the model directory. Run from this directory so the executable can find `src/kernels.cu`. Use `bash scripts/build.sh build-cpu` to build and run the host tests on a machine without a GPU.
+Preparation downloads public model files, checks SHA-256 and exports the tokenizer and FP16/g64/g128 weights. Use `4B` for the larger checkpoint and allow sufficient disk space. [Pinned sources](tools/download.py) · [Linux and Windows setup](docs/BUILD.md) · [SDK and HTTP examples](docs/USAGE.md)
 
-## Where the work happens
+## Check results
 
-| Area | Implementation |
-|---|---|
-| Execution | [Model, shape checks, paged requests, streaming forward](include/edge/model.hpp) |
-| GPU | [CUDA Driver API, events, NVRTC, graphs and cuBLAS](include/edge/gpu.hpp) |
-| Kernels | [Online GQA, split reduction, W4, fused operations and GEMM experiments](src/kernels.cu) |
-| Prefix sharing | [RAII leases and copy-on-write](include/edge/pages.hpp) |
-| Tools | [Offline conversion](tools/convert.py), [differential audit](tests/audit.py), [benchmarks](docs/BENCHMARK.md) |
+The first two commands verify saved records with Python alone. The last two need the GPU build and prepared model. For CPU-only tests use `bash scripts/build.sh build-cpu`.
 
-The Python HTTP adapter runs a persistent C++ model worker. It supports a local, greedy subset of chat completions with SSE. The CLI has no Python inference dependency.
+```bash
+python tools/check_evidence.py
+python tools/check_final.py
+build/edgellm-bench
+build/edgellm-throughput models/0.6B/128.edge 1 128 32 5 64 8 hybrid 1
+```
 
-## Evidence and limits
+For the exact 4B experiment commands see the [evidence map](docs/RESUME_FINAL_EVIDENCE.md). Run `python docs/figures/render.py` with Matplotlib to reproduce the diagrams and recompute the headline values.
 
-The [saved runs](evidence/runs/) cover a 4090 and selected laptop checks on a 3060. Run `python tools/check_evidence.py` to validate saved invariants and `python tools/report.py` to regenerate the plots. [Known failures](docs/BUG_LOG.md) include a greedy argmax flip against an FP32 toy oracle. The quantized models exhibit measurable quality loss. The custom GEMM variants are experiments. The runtime uses cuBLAS for dense projections.
+**Limits.** One strict FP32 fixture changes a near-tied token. Precision-matched tests agree at all 22 checked positions per model and format. The short corpus cannot establish general accuracy. Hardware counter access was blocked. The worker is a local greedy chat subset. [Known issues](docs/BUG_LOG.md) · [Audit](docs/FINAL_AUDIT.md)
 
-[MIT](LICENSE) for original sources. See [third-party notices](THIRD_PARTY_NOTICES) for external components. No checkpoints are bundled.
+[MIT](LICENSE) covers the project sources. [Contributions](docs/PROJECT_CONTRIBUTIONS.md) distinguish the existing prototype, AI-assisted development and external libraries. [Third-party notices](THIRD_PARTY_NOTICES) cover separate dependencies. No checkpoints or GPU binaries are distributed.

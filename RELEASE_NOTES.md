@@ -1,6 +1,6 @@
 # EdgeLLM v1.0.0 · 2027-01-01
 
-本地冻结版。面向单卡 CUDA 推理、算子研究和可复核的求职展示。未向托管平台发布。项目源代码采用 [MIT](LICENSE)，外部组件和模型见 [第三方声明](THIRD_PARTY_NOTICES)。
+技术冻结版 [v1.0.0](https://github.com/Felixadna/EdgeLLM/releases/tag/v1.0.0) 对应 f6ce653。面向单卡 CUDA 推理、算子研究和可复核的求职展示。main 在此基础上更新展示、图表、简历与源码导航，见[发布审计](docs/DISTRIBUTION.md)。项目源代码采用 [MIT](LICENSE)，外部组件和模型见 [第三方声明](THIRD_PARTY_NOTICES)。
 
 ## 版本内容
 
@@ -21,7 +21,7 @@ python tools/report.py evidence/final
 python tools/release_figures.py
 ```
 
-源码备份为 EdgeLLM-v1.0.0-source.zip，含 Git 历史与标签的备份为 EdgeLLM-v1.0.0.bundle。校验文件 EdgeLLM-v1.0.0-SHA256.txt 与两份备份放在同一目录。可用 `git clone EdgeLLM-v1.0.0.bundle restored` 恢复。模型、二进制、临时目录、工具链与私有配置不在归档内。
+本地独立备份不作为 GitHub Release 附件。源码备份为 EdgeLLM-v1.0.0-source.zip，含 Git 历史与标签的备份为 EdgeLLM-v1.0.0.bundle。校验文件 EdgeLLM-v1.0.0-SHA256.txt 与两份备份放在同一目录。可用 `git clone EdgeLLM-v1.0.0.bundle restored` 恢复。模型、二进制、临时目录、工具链与私有配置不在归档内。
 
 ## 已知限制
 
