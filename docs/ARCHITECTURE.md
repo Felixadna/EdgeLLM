@@ -13,3 +13,35 @@ CLI / worker -> Engine::run -> metadata upload -> forward or graph -> logits
 - 单线程所有权顺序为 GPU、Model、Engine、Request，按相反顺序销毁。不要跨线程并发操作同一上下文。调用者负责在上限内调度。每个 Engine 复用固定地址工作区和不同批大小的图。模型外的采样和解码在主机上执行，完整 logits 的回传是已知成本。
 - 词表导出以真实 merge rank 存储 token 对。运行时执行 NFC、PCRE2 分词、字节映射和逐对合并。支持两个指定版本的非思考聊天模板。交互模式重新编码全部历史。超长 BPE 片段被拒绝。
 - HTTP 由 Python 标准库绑定回环地址，使用 tokenizers 编码。调度器将请求放入最多 64 项等待队列，单个 C++ 子进程加载模型，按轮接纳和回收请求。新请求 Prefill 串行，解码动态合批。流式连接写失败时通知取消。当前没有远端鉴权、持久化、工具调用或非流式请求主动中断 API。
+
+## 执行路径图
+
+```mermaid
+flowchart TD
+    source["HF config + shards"] --> conv["Offline converter"]
+    conv --> weights["Model · GPU weights"]
+    vocab["Tokenizer export"] --> cli["C++ CLI · BPE and sampling"]
+    http["Local HTTP and SSE"] --> queue["Python queue and tokenizer"]
+    queue --> worker["C++ worker"]
+    cli --> run["Engine::run"]
+    worker --> run
+    run --> meta["IDs, positions, page tables"]
+    pool["PagePool · reference counts and COW"] --> meta
+    meta --> route{"Schedule"}
+    route --> pre["Chunked prefill · one request"]
+    route --> dec["Batched decode · eager or graph"]
+    pre --> layer["Transformer layers"]
+    dec --> layer
+    weights --> layer
+    layer --> proj["Dense cuBLAS or W4 projections"]
+    proj --> att["Q/K Norm, RoPE, KV write, GQA"]
+    att --> mem["Physical K/V pages"]
+    mem --> att
+    att --> ff["Residual, RMSNorm, SwiGLU, down"]
+    ff --> head["Final Norm and shared LM head"]
+    head --> logits["Host logits, next token"]
+    logits --> cli
+    logits --> worker
+```
+
+投影节点表示多处调用的同一分派机制。单层确切顺序以 [Engine::forward](../include/edge/model.hpp) 为准。

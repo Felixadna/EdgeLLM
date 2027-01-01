@@ -1,13 +1,11 @@
-# 进度与恢复
+# 冻结记录
 
-2027-01-01。本轮已完成两个模型的实际交付和独立复核。先读 [最终审计](FINAL_AUDIT.md)、[证据索引](EVIDENCE.md)、[实验记录](BENCHMARK_LOG.md)、[取舍](DECISIONS.md)、[缺陷](BUG_LOG.md) 和 [阶段标准](PROJECT_PLAN.md)。没有发布远端。
+2027-01-01，v1.0.0，求职展示范围结论 A。逐项状态和限制以[总验收](FINAL_AUDIT.md)为准。原始 4090 测量不变，新 3060 路径单列。未推送公开仓库。
 
-| 状态 | 当前范围 |
-|---|---|
-| VERIFIED | M0、M1、M3、M4、M5、M6、M8，限最终审计列出的实际工作负载 |
-| IN_PROGRESS | M2 的全 FP32 严格夹具仍有选词差异。M7 具备实测，外部框架和全矩阵未覆盖 |
-| BLOCKED | Nsight Compute 硬件计数器 ERR_NVGPUCTRPERM |
-| IMPLEMENTED_UNVERIFIED | GitHub Actions CPU 工作流未在托管 CI 运行 |
-| NOT_STARTED | BF16 原生后端、8B、Tensor Core 流水线、Jetson、自动分片选择等 |
+- VERIFIED　两种真实 Qwen3、CUDA 与 W4、分页和图、SDK、CLI、本机服务、独立目录验证。
+- PARTIAL　严格 FP32 排名一致性、通用张量抽象、服务兼容、全场景性能与标准精度评价。
+- IMPLEMENTED_UNVERIFIED　异常捕获回退、实验权重的全套逐层审计、托管 CI。
+- BLOCKED　Nsight Compute 硬件计数器，本机 4B FP16 显存。
+- NOT_IMPLEMENTED　原生 BF16、8B、多 GPU、自动分片和专用 Tensor Core 流水线。
 
-从 `python tools/check_evidence.py` 开始核对保存结果。完整复测见 [BUILD](BUILD.md)。scripts/verify.sh 会如实返回原始夹具的失败，scripts/accept.sh 检查限定的验收项目。下一轮优先扩展语料和真实 Prefill 基准，保留失败记录和负收益。
+[复核入口](EVIDENCE.md) · [实验记录](BENCHMARK_LOG.md) · [取舍](DECISIONS.md) · [缺陷](BUG_LOG.md) · [阶段标准](PROJECT_PLAN.md)。冻结后不新增功能。

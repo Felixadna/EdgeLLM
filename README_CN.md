@@ -4,6 +4,14 @@
 
 项目支持 Qwen3-0.6B 与 Qwen3-4B。C++17 管理权重、请求和执行，自研 CUDA 算子负责分组 INT4 融合乘法、分页 GQA、Split-KV 和归一化等操作，FP16 矩阵乘法使用 cuBLAS。下载和转换完成后，可单独运行 C++ CLI。
 
+## v1.0.0 · 实测范围
+
+4090 上，Qwen3-4B 单请求 128 入、32 出、块 64、Graph 开、8 分片，FP16 与 g128 hybrid 稳态解码分别为 **92.54 和 174.02 token/s**。权重从 8.04 降至 2.65 GB，首字从 29.72 增至 46.77 ms。另测 314 个目标的 PPL 从 37.24 升至 44.21。此处保留原版实测口径。
+
+![解码、延迟及显存取舍](docs/tradeoffs.png)
+
+本轮可选参数 `--w4 hybrid8 --chunk 128` 在 3060 Laptop 同长度上将旧 hybrid 块 64 的稳态首字从 279.52 降至 121.34 ms，显式分配增加 12.69 MiB。新路径尚未在 4090 测量。[版本说明](RELEASE_NOTES.md) · [架构图](docs/ARCHITECTURE.md) · [逐核验收](docs/KERNEL_AUDIT.md) · [3060 对照](docs/LAPTOP.md) · [精度诊断](docs/DIAGNOSTICS.md)
+
 ## Linux 快速运行
 
 推荐在 RTX 4090、Ubuntu 22.04、CUDA 12.4 和 PyTorch 2.5.1 环境执行。工具版本、镜像和 CPU-only 复现方法见[环境说明](docs/BUILD.md)。

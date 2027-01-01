@@ -20,7 +20,7 @@ python tools/report.py runs --out runs/report
 build/edgellm-throughput models/4B/128.edge 1,2,4 128,512 32 5 64 8 hybrid 1
 ```
 
-参数依次为模型文件、批大小、输入长度、输出长度、稳态重复次数、Prefill 分块、KV 分片、后端和 Graph。后端为 baseline、unfused、contiguous、explicit、vector、small 或 hybrid。非量化权重总是交给 cuBLAS。baseline 使用分页、融合残差归一化和单字节 W4。contiguous 与 unfused 分别只改变布局或归一化融合。多个请求按顺序提交提示，再同步批解码。
+参数依次为模型文件、批大小、输入长度、输出长度、稳态重复次数、Prefill 分块、KV 分片、后端和 Graph。后端为 baseline、unfused、contiguous、explicit、vector、small、hybrid 或 hybrid8。非量化权重总是交给 cuBLAS。baseline 使用分页、融合残差归一化和单字节 W4。contiguous 与 unfused 分别只改变布局或归一化融合。多个请求按顺序提交提示，再同步批解码。
 
 输入来自 apps/throughput.cpp 中固定中英文本的循环 token，按请求编号偏移。贪心选词，固定生成长度，忽略提前 EOS。计时从提交首段前开始，包含页表、上传、每步 logits 下载和主机选词，结束点是最后一个 token 选出。权重加载、词表加载、NVRTC 编译和 HTTP 不计入。主机时钟配合流同步，微基准使用同流 CUDA Event 和终点同步。
 

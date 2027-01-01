@@ -1,0 +1,47 @@
+> git rev-parse HEAD
+57be9139b04c131638b048282102bee9c1a66e02
+> git status --short
+
+> build-win/test-core.exe
+configuration and finite half conversion OK
+> build-win/test-pages.exe
+10000 page cycles OK
+> build-win/test-gpu.exe
+NVRTC + cuBLAS + residual OK
+test-operators 385 Event samples
+> python tests/invalid.py build-win/edgellm-cli.exe
+14 pack/unpack shapes and nonfinite rejection passed
+7 invalid model layouts rejected
+> build-win/test-batch.exe runs/fixture/0/128.edge ../../models/0.6B/0.edge ../../models/0.6B/64.edge ../../models/0.6B/128.edge ../../models/4B/128.edge ../../models/4B/down.edge
+runs/fixture/0/128.edge hybrid vs hybrid8 exact, prefill + decode OK
+runs/fixture/0/128.edge split=1 replay=44 OK
+runs/fixture/0/128.edge split=4 replay=44 OK
+../../models/0.6B/0.edge split=1 replay=44 OK
+../../models/0.6B/0.edge split=4 replay=44 OK
+../../models/0.6B/64.edge hybrid vs hybrid8 exact, prefill + decode OK
+../../models/0.6B/64.edge split=1 replay=44 OK
+../../models/0.6B/64.edge split=4 replay=44 OK
+../../models/0.6B/128.edge hybrid vs hybrid8 exact, prefill + decode OK
+../../models/0.6B/128.edge split=1 replay=44 OK
+../../models/0.6B/128.edge split=4 replay=44 OK
+../../models/4B/128.edge hybrid vs hybrid8 exact, prefill + decode OK
+../../models/4B/128.edge split=1 replay=44 OK
+../../models/4B/128.edge split=4 replay=44 OK
+../../models/4B/down.edge hybrid vs hybrid8 exact, prefill + decode OK
+../../models/4B/down.edge split=1 replay=44 OK
+../../models/4B/down.edge split=4 replay=44 OK
+> build-win/edgellm-cli.exe --model ../../models/4B/128.edge --prompt - --chat --new 32 --w4 hybrid8 --chunk 128 --graph --splits 8
+中国的首都是北京。
+{"weight_bytes":2651732992,"kv_bytes":9437184,"graph_replays":4,"capture_ms":9.4023,"engine_peak_bytes":2737892096,"generated":6,"ttft_ms":447.342,"decode_ms":96.0467}
+
+> python tests/http_test.py ../../models/0.6B/128.edge build-win/edgellm-worker.exe
+{'peak_batch': 4, 'free_pages_at_last_release': 64} 当然，以下是关于 **GPU** 的详细解释和用途：
+
+---
+
+### 1. **什么是 GPU？**
+
+GPU（Graphics Processing Unit）是一种中央处理器（CPU），主要用于处理图像和视频的渲染任务。它与CPU在
+> git status --short
+
+CLEAN_CLONE_OK

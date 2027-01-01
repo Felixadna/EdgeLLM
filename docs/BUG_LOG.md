@@ -12,3 +12,9 @@
 | Nsight Compute 无硬件计数器权限 | ERR_NVGPUCTRPERM，未改驱动或主机权限 | BLOCKED。Nsight Systems 时间线可用 |
 
 历史 final.log 是引入严格微基准前的中间构建记录。后续 [accept.log](../evidence/runs/accept.log) 中 accept_exit=0 指标准验收，default_exit=1 指单独追加的默认归约诊断。
+
+## 最终复核
+
+- [FP32 选词反转](DIAGNOSTICS.md)定位到第 0 层输入 RMSNorm 的存储舍入与后续累积。严格路径仍保留失败。
+- Windows 4B 转换曾在 Torch storage 读取时发生访问异常，缩小块后仍出现。元数据单独使用内存映射也曾触发 Windows 1455。改用有界文件读取并校验文件头、类型、无重叠连续偏移和总长度，未更改系统设置。见 [头部负例](../tests/headers.py)与[产物一致性](../evidence/final/roundtrip.json)。
+- 保留旧临时解压目录 runs/package-check，跟踪文件及归档均不含 runs 工作目录。硬件计数器仍为 BLOCKED，使用 Event 和既有 Systems 记录。

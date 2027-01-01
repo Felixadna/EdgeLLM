@@ -17,3 +17,8 @@
 | 3060 Windows | scripts/windows.ps1、tests/text.py、test-batch，双轮 CLI，温度 0.7、top-p 0.9、top-k 20、seed 42 | windows*.log，cli-check.json |
 
 阶段性测量使用当时的构建，最终复核保留了前期与后期数据。主表采用常规 sweep 的 FP16 与 small、最终 hybrid 的五次稳态中位数。内核报告优先读取 strict 微基准。热缓存、批大小和分片数都会改变结论。未将其他精度或不同设备的数据拼成单项加速比。
+
+## 2027-01-01 最终本地补测
+
+- [3060 原始记录](../evidence/final/)包含 116 行端到端、1500 组矩阵 Event、385 组算子回归 Event、4 组每 token 损失、252 个抽样投影、排名与独立克隆日志。命令见 [BUILD](BUILD.md)。主测试依次运行，期间有 CPU 转换任务，主机时间受影响。保留首轮波动与批量负收益。
+- 以 6386717 的 108 个证据文件为历史基准，未改写原始采样。旧 4090 未重新开机，当前新增代码的 GPU 验证设备为 3060 Laptop。

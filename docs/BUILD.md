@@ -49,3 +49,27 @@ verify 保留严格 FP32 夹具的非零返回值，继续运行精度匹配对�
 ## Windows
 
 实测 Windows 11 Home China、i9-12900H 14 核 20 线程、约 16 GiB RAM、RTX 3060 Laptop 6144 MiB、驱动 546.30。初检 C 盘剩余约 33.7 GiB，D 盘约 37.5 GiB。Git 2.54，Python 3.11.5。PATH 缺少 nvcc、GCC、CMake、Nsight、Docker。使用项目外置 Zig 0.15.2 工具、CUDA 12.1 版 PyTorch 携带的动态库、pcre2-8.dll 和 utf8proc.dll。独立 CLI 只需 DLL，不启动 Python。中文可将 UTF-8 字节通过标准输入交给 `--prompt -`。4B FP16 权重超过本机显存，使用 4B INT4。标准复现平台为上述 Linux。
+
+## 冻结版补测
+
+Windows 上从工程根目录运行，先将 CUDA 12、PCRE2、utf8proc 所在目录加入当前进程 PATH，或向构建脚本传入相应目录。新记录的离线 Python 为 3.13.7、NumPy 2.3.4、Torch 2.12.0+cpu、Transformers 5.10.2、tokenizers 0.22.2、safetensors 0.6.2。作图使用单独的 Matplotlib 环境。C++ GPU 执行仍用 CUDA 12.1。以下路径假设已准备两套模型，4B 在本机只需原始分片、词表和 g128 文件。试验派生物约需另外 11 GB。以下命令将结果留在 runs，不覆盖发布证据。
+
+```powershell
+./scripts/windows.ps1 -Zig zig -Gpu -Full
+python tests/headers.py
+python tests/fixture.py
+python tests/invalid.py build-win/edgellm-cli.exe
+python tests/rank_audit.py build-win/edgellm-cli.exe runs/rank.json
+python tests/roundtrip.py runs/roundtrip.json
+python tools/convert.py models/4B models/4B/fit.edge --group 128 --fit
+python tools/mixed.py models/4B
+python tests/score.py build-win/edgellm-score.exe models/4B runs/final 128 v down fit
+python tools/sensitivity.py models/4B runs/final/sensitivity.csv
+./build-win/test-batch.exe models/0.6B/0.edge models/0.6B/64.edge models/0.6B/128.edge models/4B/128.edge models/4B/down.edge
+python tests/http_test.py models/0.6B/128.edge build-win/edgellm-worker.exe
+python tools/local_sweep.py build-win/edgellm-throughput.exe runs/final/sweep
+python -c "import subprocess; subprocess.run(['build-win/edgellm-linear.exe'], stdout=open('runs/final/linear.csv','wb'), check=True)"
+python tools/report.py runs/final --out runs/summary
+```
+
+Linux 对应可执行文件位于 build 下，省去 .exe。roundtrip 以既有转换物为参照，重新生成的夹具可能随 Transformers 版本变化。旧 4090 的精确分配策略见 Git 6386717，新版缩小了 logits 预留。对外发布不附带二进制、权重或私有路径。

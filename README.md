@@ -6,6 +6,16 @@
 
 A single-GPU research engine for Qwen3-0.6B and Qwen3-4B. The native CLI performs byte-level BPE, chunked prefill, autoregressive decoding, sampling and streaming output. CUDA kernels are compiled at runtime. A separate offline converter accepts Hugging Face safetensors, including sharded models.
 
+## v1.0.0 · measured scope
+
+On RTX 4090, Qwen3-4B, one request, 128 input and 32 output tokens, 64-row chunks, graph on and eight KV partitions, g128 hybrid reached 174.02 vs 92.54 decode tokens/s for FP16. Weight allocations fell from 8.04 to 2.65 GB. TTFT rose from 29.72 to 46.77 ms. A separate 314-target regression went from 37.24 to 44.21 perplexity. These are historical runs from the original release candidate.
+
+![Decode, latency and memory tradeoffs](docs/tradeoffs.png)
+
+[Release notes](RELEASE_NOTES.md) · [Kernel comparisons](docs/KERNEL_AUDIT.md) · [Architecture diagram](docs/ARCHITECTURE.md) · [3060 measurements](docs/LAPTOP.md) · [Numerical diagnostics](docs/DIAGNOSTICS.md)
+
+The new opt-in `--chunk 128 --w4 hybrid8` reduced warm TTFT from 279.52 to 121.34 ms vs 64-row hybrid on a 3060 Laptop at the same input and generation lengths. It added 12.69 MiB of engine allocations. No 4090 retest of this variant. Use `python tools/check_final.py` for the additional evidence.
+
 ## Quick start
 
 Use Ubuntu 22.04 x86-64, CUDA 12.x, cuBLAS, NVRTC, PCRE2, libunistring2, CMake and a C++17 compiler. The commands assume Python 3.12 with a compatible PyTorch install. The model preparation step downloads public weights and creates FP16 and two group-wise W4 variants.

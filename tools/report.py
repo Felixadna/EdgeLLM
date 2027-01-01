@@ -119,12 +119,20 @@ def draw(size, rows):
     plt.close(fig)
 
 
+if (args.root / "sweep").is_dir():
+    summarize("laptop", args.root / "sweep")
+
 for folder in sorted(args.root.glob("sweep-*")):
     size = folder.name[6:]
     result = summarize(size, folder)
     draw(size, result)
     print(size, len(result), "configurations")
-for name, keys in [("gemm", "m n k op"), ("w4", "n k group backend"), ("ops", "length op")]:
+for name, keys in [
+    ("gemm", "m n k op"),
+    ("w4", "n k group backend"),
+    ("ops", "length op"),
+    ("linear", "m n k op"),
+]:
     source = args.root / f"{name}.csv"
     strict = args.root / f"{name}-strict.csv"
     if strict.exists():

@@ -4,26 +4,55 @@ import json
 import struct
 from pathlib import Path
 import numpy as np
-from safetensors import safe_open
+import math
+import os
+
+
+def unique(pairs):
+    result = dict(pairs)
+    if len(result) != len(pairs):
+        raise ValueError("duplicate header key")
+    return result
+
+
+def metadata(src):
+    # Only accept the dense floating-point subset used by these checkpoints.
+    size = os.fstat(src.fileno()).st_size
+    (length,) = struct.unpack("<Q", src.read(8))
+    if length > min(100_000_000, size - 8):
+        raise ValueError("invalid header length")
+    header = json.loads(src.read(length), object_pairs_hook=unique)
+    header.pop("__metadata__", None)
+    cursor = 0
+    for item in sorted(header.values(), key=lambda m: m["data_offsets"]):
+        shape = item["shape"]
+        unit = {"BF16": 2, "F16": 2, "F32": 4}[item["dtype"]]
+        start, end = item["data_offsets"]
+        if (
+            any(type(d) != int or d < 0 for d in shape)
+            or type(start) != int
+            or type(end) != int
+            or start != cursor
+            or end - start != math.prod(shape) * unit
+        ):
+            raise ValueError("invalid tensor bounds")
+        cursor = end
+    if cursor != size - 8 - length:
+        raise ValueError("invalid payload length")
+    return header, 8 + length
 
 
 def read_rows(path, name, shape, step):
-    # Validate metadata through safetensors. Stream ordinary reads on Windows
-    # to avoid mapping multi-GB torch storages for each individual projection.
-    with safe_open(str(path), framework="numpy") as f:
-        if tuple(f.get_slice(name).get_shape()) != shape:
-            raise ValueError(name)
+    # Even a metadata-only mmap may exhaust Windows commit for large shards.
     with path.open("rb") as src:
-        (length,) = struct.unpack("<Q", src.read(8))
-        if length > 100_000_000:
-            raise ValueError("header too large")
-        meta = json.loads(src.read(length))[name]
+        header, base = metadata(src)
+        meta = header[name]
         dtype = {"BF16": "<u2", "F16": "<f2", "F32": "<f4"}[meta["dtype"]]
         start, end = meta["data_offsets"]
         n, k = shape if len(shape) == 2 else (1, shape[0])
         if meta["shape"] != list(shape) or end - start != n * k * np.dtype(dtype).itemsize:
             raise ValueError(name)
-        src.seek(8 + length + start)
+        src.seek(base + start)
         for i in range(0, n, step):
             rows = min(step, n - i)
             arr = np.fromfile(src, dtype=dtype, count=rows * k).reshape(rows, k)
