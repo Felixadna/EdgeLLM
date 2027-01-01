@@ -93,7 +93,8 @@ int main(int argc, char** argv) try {
         else if (opt == "--splits")
             options.splits = std::stoi(val);
         else if (opt == "--w4") {
-            if (val == "hybrid")
+            options.vector_unpack = val == "hybrid8";
+            if (val == "hybrid" || options.vector_unpack)
                 options.w4 = W4::Hybrid;
             else if (val == "small")
                 options.w4 = W4::Small;
@@ -101,7 +102,9 @@ int main(int argc, char** argv) try {
                 options.w4 = W4::Vector;
             else if (val == "explicit")
                 options.w4 = W4::Explicit;
-            else if (val != "scalar")
+            else if (val == "scalar")
+                options.w4 = W4::Scalar;
+            else
                 throw std::invalid_argument("unknown w4 backend");
         } else if (opt == "--seed")
             seed = std::stoi(val);

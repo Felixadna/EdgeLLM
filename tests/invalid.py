@@ -24,6 +24,15 @@ for g in [64, 128]:
                 assert scale == s[r, j // g]
                 assert ((int(u[r, j // 2]) >> (j % 2 * 4)) & 15) == code + 8
                 assert ref[r, j] == float(scale) * code
+        fitted, scale = pack(w, g, fit=True)
+        approx = unpack(fitted, scale, n, g)
+        assert np.isfinite(approx).all()
+        for j in range(0, n, g):
+            idx = np.s_[:, j : j + g]
+            assert np.all(
+                np.sum((w[idx] - approx[idx]) ** 2, axis=1)
+                <= np.sum((w[idx] - ref[idx]) ** 2, axis=1) + 1e-6
+            )
         if n % 2:
             assert all((u[:, -1] >> 4) == 8)
 try:
@@ -38,6 +47,7 @@ if len(sys.argv) > 1:
     with tempfile.TemporaryDirectory() as td:
         path = Path(td) / "bad.edge"
         for bad, expected in [
+            (b"EDGEQ302" + blob[8:], "mixed format"),
             (b"BADMAGIC" + blob[8:], "magic"),
             (blob[:-1], "size"),
             (blob[:8] + bytes(4) + blob[12:], "dimension"),
@@ -50,4 +60,4 @@ if len(sys.argv) > 1:
                 [cli, "--model", str(path), "--ids", "3"], capture_output=True, text=True
             )
             assert result.returncode == 1 and expected in result.stderr, result.stderr
-        print("6 invalid model layouts rejected")
+        print("7 invalid model layouts rejected")

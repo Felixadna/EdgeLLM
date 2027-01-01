@@ -38,6 +38,7 @@ static_assert(sizeof(Config) == 52);
 class Reader {
     std::ifstream f;
     size_t left;
+    bool mixed = false;
 
   public:
     explicit Reader(const std::string& path) : f(path, std::ios::binary | std::ios::ate) {
@@ -54,18 +55,24 @@ class Reader {
     Config config() {
         char magic[8];
         read(magic, 8);
-        if (std::memcmp(magic, "EDGEQ301", 8))
+        mixed = std::memcmp(magic, "EDGEQ302", 8) == 0;
+        if (!mixed && std::memcmp(magic, "EDGEQ301", 8))
             throw std::runtime_error("bad magic");
         Config c{};
         read(&c, sizeof(c));
         c.check();
+        if (mixed && c.group != 128)
+            throw std::runtime_error("mixed format requires g128");
         return c;
     }
-    void shape(int n, int k, int group) {
+    int shape(int n, int k, int group) {
         int dims[3];
         read(dims, 12);
+        if (mixed && group == 128 && dims[2] == 0)
+            group = 0;
         if (n != dims[0] || k != dims[1] || group != dims[2])
             throw std::runtime_error("tensor shape or encoding mismatch");
+        return group;
     }
     size_t remaining() const { return left; }
 };
@@ -108,7 +115,7 @@ class Model {
         c = r.config();
         std::vector<char> staging(8 << 20);
         auto load = [&](int n, int k, int group = 0) {
-            r.shape(n, k, group);
+            group = r.shape(n, k, group);
             Shape shape{n, k};
             size_t data = group ? size_t(n) * ((k + 1) / 2) : 2 * shape.elements();
             size_t scales = group ? size_t(n) * ((k + group - 1) / group) * 2 : 0;
@@ -142,7 +149,7 @@ class Model {
 
 enum class W4 { Scalar, Vector, Small, Explicit, Hybrid };
 struct Options {
-    bool paged = true, graph = false, fused = true;
+    bool paged = true, graph = false, fused = true, vector_unpack = false;
     int splits = 1, profile_layer = -1;
     W4 w4 = W4::Scalar;
 };
@@ -190,7 +197,10 @@ class Engine {
         if (opt.w4 == W4::Explicit || (opt.w4 == W4::Hybrid && m >= 64)) {
             if (size_t(n) * k > INT32_MAX - 255)
                 throw std::length_error("explicit matrix too large");
-            g.run("unpack4", (n * k + 255) / 256, 256, 1, a.data, a.scale, scratch, n, k, a.group);
+            bool vec = opt.vector_unpack && k % 8 == 0;
+            int items = vec ? n * (k / 8) : n * k;
+            g.run(vec ? "unpack8" : "unpack4", (items + 255) / 256, 256, 1, a.data, a.scale, scratch, n, k,
+                  a.group);
             return g.linear(scratch, in, out, n, k, m);
         }
         if ((opt.w4 == W4::Small || opt.w4 == W4::Hybrid) && !(k % 8) && m > 1)
@@ -315,7 +325,7 @@ class Engine {
         delta = alloc(rows * c.h);
         gate = alloc(rows * c.f);
         up = alloc(rows * c.f);
-        logits = alloc(rows * c.vocab);
+        logits = alloc(std::min(rows, limit) * c.vocab); // At most one output per request.
         partial = alloc(size_t(rows) * c.heads * opt.splits * (c.d + 2), 4);
         if (c.group && (opt.w4 == W4::Explicit || opt.w4 == W4::Hybrid))
             scratch = alloc(size_t(c.h) * std::max(c.f, c.query()));

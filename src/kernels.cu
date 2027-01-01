@@ -180,6 +180,24 @@ extern "C" __global__ void unpack4(const unsigned char* w, const F16* s, F16* ds
     dst[i] = halfbits(value * fp(s[r * ((k + group - 1) / group) + c / group]));
 }
 // Fast path requires K divisible by 8. Each lane consumes one 32-bit word.
+// K must be divisible by eight. Each lane expands one word into a 16-byte store.
+extern "C" __global__ void unpack8(const unsigned* w, const F16* scales, uint4* out, int n, int k,
+                                   int group) {
+    int i = blockIdx.x * blockDim.x + threadIdx.x;
+    if (i >= n * (k / 8))
+        return;
+    int r = i / (k / 8), col = i % (k / 8);
+    float scale = fp(scales[r * ((k + group - 1) / group) + col * 8 / group]);
+    unsigned bits = w[i], pair[4];
+#pragma unroll
+    for (int j = 0; j < 4; ++j) {
+        unsigned lo = halfbits((int(bits & 15) - 8) * scale);
+        unsigned hi = halfbits((int((bits >> 4) & 15) - 8) * scale);
+        pair[j] = lo | (hi << 16);
+        bits >>= 8;
+    }
+    out[i] = make_uint4(pair[0], pair[1], pair[2], pair[3]);
+}
 extern "C" __global__ void w4vec(const unsigned* w, const F16* s, const F16* x, F16* y, int n, int k,
                                  int group) {
     int batch = blockIdx.x / ((n + 3) / 4);
@@ -231,6 +249,49 @@ extern "C" __global__ void w4small(const unsigned* w, const F16* s, const F16* x
 }
 // Laboratory GEMMs. X[M,K] W[N,K]^T, FP16 storage and FP32 accumulators.
 // 0: scalar row per output. 1: cooperate across K using one warp per output.
+// Independent dense decode study. The production FP16 backend stays cuBLAS.
+extern "C" __global__ void gemv_warp(const F16* w, const F16* x, F16* y, int n, int k) {
+    int tiles = (n + 3) / 4, b = blockIdx.x / tiles, r = blockIdx.x % tiles * 4 + threadIdx.y;
+    if (r >= n)
+        return;
+    float acc = 0;
+    for (int j = threadIdx.x; j < k; j += 32)
+        acc = fmaf(fp(w[r * k + j]), fp(x[b * k + j]), acc);
+    acc = sum32(acc);
+    if (threadIdx.x == 0)
+        y[b * n + r] = halfbits(acc);
+}
+extern "C" __global__ void gemv_cta(const F16* w, const F16* x, F16* y, int n, int k) {
+    int b = blockIdx.x / n, r = blockIdx.x % n, lane = threadIdx.x, warp = threadIdx.y;
+    int tid = lane + warp * 32;
+    w += r * k;
+    x += b * k;
+    float acc = 0;
+    if (k % 8 == 0) {
+        for (int j = tid; j < k / 8; j += 128) {
+            uint4 u = reinterpret_cast<const uint4*>(w)[j], v = reinterpret_cast<const uint4*>(x)[j];
+            unsigned a[4] = {u.x, u.y, u.z, u.w}, z[4] = {v.x, v.y, v.z, v.w};
+#pragma unroll
+            for (int p = 0; p < 4; p++) {
+                acc = fmaf(fp(F16(a[p])), fp(F16(z[p])), acc);
+                acc = fmaf(fp(F16(a[p] >> 16)), fp(F16(z[p] >> 16)), acc);
+            }
+        }
+    } else {
+        for (int j = tid; j < k; j += 128)
+            acc = fmaf(fp(w[j]), fp(x[j]), acc);
+    }
+    __shared__ float parts[4];
+    acc = sum32(acc);
+    if (!lane)
+        parts[warp] = acc;
+    __syncthreads();
+    if (!warp) {
+        acc = sum32(lane < 4 ? parts[lane] : 0.f);
+        if (!lane)
+            y[blockIdx.x] = halfbits(acc);
+    }
+}
 extern "C" __global__ void gemm0(const F16* x, const F16* w, F16* y, int m, int n, int k) {
     int p = blockIdx.x * 256 + threadIdx.x;
     if (p >= m * n)

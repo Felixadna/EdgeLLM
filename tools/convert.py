@@ -7,7 +7,35 @@ import numpy as np
 from safetensors import safe_open
 
 
-def pack(w, group):
+def read_rows(path, name, shape, step):
+    # Validate metadata through safetensors. Stream ordinary reads on Windows
+    # to avoid mapping multi-GB torch storages for each individual projection.
+    with safe_open(str(path), framework="numpy") as f:
+        if tuple(f.get_slice(name).get_shape()) != shape:
+            raise ValueError(name)
+    with path.open("rb") as src:
+        (length,) = struct.unpack("<Q", src.read(8))
+        if length > 100_000_000:
+            raise ValueError("header too large")
+        meta = json.loads(src.read(length))[name]
+        dtype = {"BF16": "<u2", "F16": "<f2", "F32": "<f4"}[meta["dtype"]]
+        start, end = meta["data_offsets"]
+        n, k = shape if len(shape) == 2 else (1, shape[0])
+        if meta["shape"] != list(shape) or end - start != n * k * np.dtype(dtype).itemsize:
+            raise ValueError(name)
+        src.seek(8 + length + start)
+        for i in range(0, n, step):
+            rows = min(step, n - i)
+            arr = np.fromfile(src, dtype=dtype, count=rows * k).reshape(rows, k)
+            if dtype == "<u2":
+                arr = (arr.astype("<u4") << 16).view("<f4")
+            w = arr.astype("<f2", copy=False)
+            if not np.isfinite(w).all():
+                raise ValueError(name)
+            yield w
+
+
+def pack(w, group, fit=False):
     if group not in (64, 128) or w.ndim != 2 or not w.size or not np.isfinite(w).all():
         raise ValueError("bad matrix")
     n, k = w.shape
@@ -17,6 +45,23 @@ def pack(w, group):
     if not np.isfinite(s).all():
         raise OverflowError("scale")
     q = np.rint(blocks / s[:, :, None].astype("f4")).clip(-7, 7)
+    if fit:
+        # One least-squares scale update at fixed integer codes, then requantize.
+        # Keep the original group whenever rounding the new scale hurts L2.
+        dot = lambda a, b: np.einsum("ijk,ijk->ij", a, b)
+
+        def error(codes, scale):
+            residual = blocks - codes * scale[:, :, None].astype("f4")
+            return dot(residual, residual)
+
+        denom = dot(q, q)
+        candidate = np.where(
+            denom > 0, np.maximum(dot(blocks, q) / np.maximum(denom, 1), 2**-24), 1
+        ).astype("<f2")
+        alternative = np.rint(blocks / candidate[:, :, None].astype("f4")).clip(-7, 7)
+        use = error(alternative, candidate) < error(q, s)
+        s = np.where(use, candidate, s)
+        q = np.where(use[:, :, None], alternative, q)
     u = (q.reshape(n, -1)[:, : k + k % 2] + 8).astype("u1")
     return u[:, ::2] | (u[:, 1::2] << 4), s
 
@@ -50,7 +95,9 @@ def layout(c):
         yield "lm_head.weight", (c["vocab_size"], h)
 
 
-def convert(folder, dst, group=0):
+def convert(folder, dst, group=0, fit=False):
+    if fit and not group:
+        raise ValueError("scale fitting requires quantization")
     folder, dst = Path(folder), Path(dst)
     c = json.loads((folder / "config.json").read_text(encoding="utf8"))
     rope = c.get("rope_parameters") or c.get("rope_scaling") or {}
@@ -105,30 +152,19 @@ def convert(folder, dst, group=0):
             path = folder / (shards[name] if shards else "model.safetensors")
             if path.resolve().parent != folder.resolve():
                 raise ValueError("invalid shard path")
-            with safe_open(str(path), framework="pt", device="cpu") as f:
-                t = f.get_tensor(name)
-                if tuple(t.shape) != shape or str(t.dtype) not in (
-                    "torch.float16",
-                    "torch.float32",
-                    "torch.bfloat16",
-                ):
-                    raise ValueError(name)
-                n, k = shape if len(shape) == 2 else (1, shape[0])
-                g = group if "_proj.weight" in name else 0
-                out.write(struct.pack("<III", n, k, g))
-                scales = []
-                for part in t.reshape(n, k).split(512):
-                    w = part.half().numpy().astype("<f2", copy=False)
-                    if not np.isfinite(w).all():
-                        raise ValueError(name)
-                    if g:
-                        u, s = pack(w, g)
-                        out.write(u.tobytes())
-                        scales.append(s)
-                    else:
-                        out.write(w.tobytes())
-                for s in scales:
-                    out.write(s.tobytes())
+            n, k = shape if len(shape) == 2 else (1, shape[0])
+            g = group if "_proj.weight" in name else 0
+            out.write(struct.pack("<III", n, k, g))
+            scales = []
+            for w in read_rows(path, name, shape, 128):
+                if g:
+                    u, s = pack(w, g, fit)
+                    out.write(u.tobytes())
+                    scales.append(s)
+                else:
+                    out.write(w.tobytes())
+            for s in scales:
+                out.write(s.tobytes())
     tmp.replace(dst)
 
 
@@ -137,5 +173,6 @@ if __name__ == "__main__":
     p.add_argument("folder")
     p.add_argument("dst")
     p.add_argument("--group", type=int, choices=(0, 64, 128), default=0)
+    p.add_argument("--fit", action="store_true")
     args = p.parse_args()
     convert(**vars(args))

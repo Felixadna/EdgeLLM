@@ -34,7 +34,8 @@ int main(int argc, char** argv) try {
     Options opt;
     opt.splits = list(argv[7], 64)[0];
     opt.graph = std::stoi(argv[9]) != 0;
-    if (mode == "hybrid")
+    opt.vector_unpack = mode == "hybrid8";
+    if (mode == "hybrid" || opt.vector_unpack)
         opt.w4 = W4::Hybrid;
     else if (mode == "vector")
         opt.w4 = W4::Vector;

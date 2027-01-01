@@ -2,6 +2,7 @@ param(
     [string]$Zig = "zig",
     [string]$CudaDllDir = "",
     [string]$TextDllDir = "",
+    [switch]$Full,
     [switch]$Gpu
 )
 $ErrorActionPreference = "Stop"
@@ -18,11 +19,17 @@ if ($Gpu) {
     $targets["test-gpu"]="tests/smoke.cpp"
     $targets["test-operators"]="tests/operators.cpp"
 }
+if ($Full) {
+    foreach ($app in @("throughput","score","linear","bench","gemm","worker")) {
+        $targets["edgellm-$app"]="apps/$app.cpp"
+    }
+    $targets["test-batch"]="tests/batch.cpp"
+}
 foreach ($name in $targets.Keys) {
     $file = "build-win/$name.exe"
     & $Zig c++ -std=c++17 -O2 -Iinclude $targets[$name] -o $file
     if ($LASTEXITCODE -ne 0) { throw "Build failed for $name" }
-    if ($name.StartsWith("test-")) {
+    if ($name.StartsWith("test-") -and $name -ne "test-batch") {
         & $file
         if ($LASTEXITCODE -ne 0) { throw "Test failed for $name" }
     }
